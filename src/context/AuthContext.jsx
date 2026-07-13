@@ -1,12 +1,23 @@
 /**
- * AuthContext — OWASP A02 / A07
+ * AuthContext
  *
- * Security fixes:
- *  - JWT is NO LONGER stored in localStorage (XSS vulnerability removed)
- *  - Auth state is driven entirely by the httpOnly cookie set by the server
- *  - axios is configured withCredentials:true so cookie is sent automatically
- *  - /api/auth/me is called on mount to restore session from cookie
- *  - On logout, server clears the cookie; we just clear local state
+ * Cross-origin auth strategy (frontend ↔ backend on different Vercel subdomains):
+ *
+ * 1. Login/Signup  → backend returns { token, user } in response body
+ *                  → token saved to localStorage
+ *                  → axios sends it as Authorization: Bearer on every request
+ *
+ * 2. Page refresh  → token read from localStorage
+ *                  → GET /auth/me called with Bearer token to restore user state
+ *                  → if token is expired/invalid → localStorage cleared → logged out
+ *
+ * 3. Logout        → localStorage cleared + server cookie cleared
+ *
+ * Why not httpOnly cookie alone?
+ *   Frontend and backend are on DIFFERENT origins (cross-site).
+ *   Even with SameSite=None + Secure, some browsers (Safari ITP, Brave)
+ *   block third-party cookies entirely. Authorization header is reliable
+ *   across ALL browsers for cross-origin APIs.
  */
 import { createContext, useContext, useEffect, useState } from "react";
 import api from "../api/axios";
@@ -18,13 +29,20 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser]       = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Restore session from httpOnly cookie on every page load
+  // On mount — restore session from localStorage token
   const loadUser = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setLoading(false);
+      return;
+    }
     try {
+      // axios interceptor will attach Authorization: Bearer <token>
       const { data } = await api.get("/auth/me");
       setUser(data.data);
     } catch {
-      // 401 means no valid cookie — user is simply not logged in
+      // Token invalid or expired — clear it
+      localStorage.removeItem("token");
       setUser(null);
     } finally {
       setLoading(false);
@@ -35,8 +53,8 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const { data } = await api.post("/auth/login", { email, password });
-    // Cookie is set by server automatically (withCredentials: true)
-    // No localStorage write — token lives only in httpOnly cookie
+    // Save token so axios can attach it on future requests + page refreshes
+    if (data.token) localStorage.setItem("token", data.token);
     setUser(data.user);
     toast.success(`Welcome back, ${data.user.name}!`);
     return data.user;
@@ -44,6 +62,7 @@ export const AuthProvider = ({ children }) => {
 
   const signup = async (payload) => {
     const { data } = await api.post("/auth/signup", payload);
+    if (data.token) localStorage.setItem("token", data.token);
     setUser(data.user);
     toast.success("Account created successfully!");
     return data.user;
@@ -51,8 +70,9 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      await api.get("/auth/logout"); // server clears the cookie
-    } catch { /* ignore network errors on logout */ }
+      await api.get("/auth/logout");
+    } catch { /* ignore */ }
+    localStorage.removeItem("token");
     setUser(null);
     toast.success("Logged out");
   };
