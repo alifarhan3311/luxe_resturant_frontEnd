@@ -6,6 +6,18 @@
   scroll-behavior: smooth;
 }
 
+/* Hide default cursor globally — CustomCursor replaces it */
+html, body, * {
+  cursor: none !important;
+}
+
+/* Restore cursor on touch devices (CustomCursor hides itself there) */
+@media (hover: none) {
+  html, body, * {
+    cursor: auto !important;
+  }
+}
+
 body {
   font-family: "Manrope", sans-serif;
   background-color: #0b0b0c;
@@ -17,14 +29,23 @@ h1, h2, h3, h4, .font-display {
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 ::-webkit-scrollbar-track {
   background: #0b0b0c;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D4AF37;
+  background: linear-gradient(180deg, #D4AF37, #a08020);
   border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D4AF37;
+}
+
+/* Selection color */
+::selection {
+  background: rgba(212, 175, 55, 0.3);
+  color: #F5F3EE;
 }
 
 @layer components {

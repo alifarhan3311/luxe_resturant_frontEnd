@@ -55,7 +55,12 @@ const Profile = () => {
         <div className="flex items-center gap-5 mb-2">
           <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-gold/40 flex-shrink-0 bg-white/5">
             {avatarSrc ? (
-              <img src={avatarSrc} alt="avatar" className="w-full h-full object-cover" />
+              <img
+                src={avatarSrc}
+                alt="avatar"
+                className="w-full h-full object-cover"
+                onError={(e) => { e.target.style.display = "none"; }}
+              />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-2xl text-gold font-display">
                 {user?.name?.[0]?.toUpperCase() || "U"}

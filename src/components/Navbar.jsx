@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiMenu, FiX, FiShoppingBag, FiUser } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import MagneticButton from "./MagneticButton";
 
 const navLinks = [
   { label: "Home", to: "/" },
@@ -37,7 +38,13 @@ const Navbar = () => {
     >
       <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         <Link to="/" className="font-display text-2xl md:text-3xl text-gold tracking-widest">
-          LUXE
+          <motion.span
+            whileHover={{ letterSpacing: "0.2em" }}
+            transition={{ duration: 0.3 }}
+            className="inline-block"
+          >
+            LUXE
+          </motion.span>
         </Link>
 
         <nav className="hidden lg:flex items-center gap-10">
@@ -46,32 +53,57 @@ const Navbar = () => {
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `text-sm uppercase tracking-wider transition-colors ${
+                `text-sm uppercase tracking-wider transition-colors relative group ${
                   isActive ? "text-gold" : "text-ivory/80 hover:text-gold"
                 }`
               }
             >
-              {link.label}
+              {({ isActive }) => (
+                <>
+                  {link.label}
+                  {/* Underline slide animation */}
+                  <motion.span
+                    className="absolute -bottom-1 left-0 h-px bg-gold"
+                    initial={{ width: 0 }}
+                    animate={{ width: isActive ? "100%" : 0 }}
+                    whileHover={{ width: "100%" }}
+                    transition={{ duration: 0.25 }}
+                  />
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
 
         <div className="flex items-center gap-5">
-          <Link to="/cart" className="relative text-ivory hover:text-gold transition-colors">
-            <FiShoppingBag size={22} />
-            {cartCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-gold text-charcoal text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">
-                {cartCount}
-              </span>
-            )}
-          </Link>
+          <MagneticButton strength={0.5}>
+            <Link to="/cart" className="relative text-ivory hover:text-gold transition-colors">
+              <FiShoppingBag size={22} />
+              <AnimatePresence>
+                {cartCount > 0 && (
+                  <motion.span
+                    key={cartCount}
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{   scale: 0, opacity: 0 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                    className="absolute -top-2 -right-2 bg-gold text-charcoal text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full"
+                  >
+                    {cartCount}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </Link>
+          </MagneticButton>
 
           {user ? (
             <div className="relative group hidden md:block">
-              <button className="flex items-center gap-2 text-ivory hover:text-gold transition-colors">
-                <FiUser size={20} />
-                <span className="text-sm">{user.name.split(" ")[0]}</span>
-              </button>
+              <MagneticButton strength={0.4}>
+                <button className="flex items-center gap-2 text-ivory hover:text-gold transition-colors">
+                  <FiUser size={20} />
+                  <span className="text-sm">{user.name.split(" ")[0]}</span>
+                </button>
+              </MagneticButton>
               <div className="absolute right-0 mt-2 w-44 glass rounded-xl overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
                 <Link
                   to={user.role === "admin" ? "/admin" : "/dashboard"}
@@ -80,10 +112,7 @@ const Navbar = () => {
                   {user.role === "admin" ? "Admin Panel" : "My Dashboard"}
                 </Link>
                 <button
-                  onClick={() => {
-                    logout();
-                    navigate("/");
-                  }}
+                  onClick={() => { logout(); navigate("/"); }}
                   className="block w-full text-left px-4 py-3 text-sm hover:bg-white/5 text-red-400"
                 >
                   Logout
@@ -91,9 +120,11 @@ const Navbar = () => {
               </div>
             </div>
           ) : (
-            <Link to="/login" className="hidden md:inline-block btn-outline !py-2 !px-6 text-xs">
-              Login
-            </Link>
+            <MagneticButton strength={0.4}>
+              <Link to="/login" className="hidden md:inline-block btn-outline !py-2 !px-6 text-xs">
+                Login
+              </Link>
+            </MagneticButton>
           )}
 
           <button className="lg:hidden text-ivory" onClick={() => setOpen(!open)}>

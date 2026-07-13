@@ -105,7 +105,13 @@ const AdminGallery = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {images.map((img) => (
             <div key={img._id} className="relative group rounded-xl overflow-hidden aspect-square">
-              <img src={img.image} alt={img.title} className="w-full h-full object-cover" />
+              <img
+                src={img.image}
+                alt={img.title || "Gallery image"}
+                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+                loading="lazy"
+                onError={(e) => { e.target.src = "https://placehold.co/400x400/1a1a1a/D4AF37?text=Photo"; }}
+              />
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors" />
               {img.category && (
                 <span className="absolute bottom-1 left-1 text-[10px] bg-black/60 text-ivory/80 px-1.5 py-0.5 rounded">

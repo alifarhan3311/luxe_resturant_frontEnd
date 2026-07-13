@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { FiPlus, FiTrash2, FiX } from "react-icons/fi";
 import toast from "react-hot-toast";
 import api from "../../api/axios";
@@ -84,9 +85,17 @@ const AdminCoupons = () => {
         </table>
       </div>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setModalOpen(false)}>
-          <div className="glass rounded-2xl max-w-lg w-full p-6" onClick={(e) => e.stopPropagation()}>
+      {modalOpen && createPortal(
+        <div
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          style={{ zIndex: 100000 }}
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="bg-[#161618] border border-white/10 rounded-2xl max-w-lg w-full p-6"
+            style={{ zIndex: 100001, position: "relative" }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex justify-between items-center mb-6">
               <h3 className="font-display text-2xl text-ivory">New Coupon</h3>
               <button onClick={() => setModalOpen(false)} className="text-ivory/60 hover:text-gold"><FiX size={22} /></button>
@@ -105,7 +114,8 @@ const AdminCoupons = () => {
               <button type="submit" className="btn-gold md:col-span-2">Create Coupon</button>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

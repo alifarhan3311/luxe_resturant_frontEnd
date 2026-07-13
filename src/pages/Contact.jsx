@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { FiMapPin, FiPhone, FiMail, FiClock } from "react-icons/fi";
 import toast from "react-hot-toast";
 import api from "../api/axios";
 import Reveal from "../components/Reveal";
+import TextReveal from "../components/TextReveal";
+import MagneticButton from "../components/MagneticButton";
 
 const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
@@ -30,12 +33,11 @@ const Contact = () => {
   return (
     <div className="pt-32 pb-20">
       <section className="max-w-4xl mx-auto px-6 text-center mb-16">
-        <Reveal>
-          <p className="section-eyebrow mb-3">Contact</p>
-          <h1 className="font-display text-5xl md:text-6xl text-ivory font-semibold">
-            Get in <span className="text-gold italic">Touch</span>
-          </h1>
-        </Reveal>
+        <Reveal><p className="section-eyebrow mb-3">Contact</p></Reveal>
+        <TextReveal
+          text="Get in Touch"
+          className="font-display text-5xl md:text-6xl text-ivory font-semibold justify-center"
+        />
       </section>
 
       <section className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-10">
@@ -83,9 +85,11 @@ const Contact = () => {
               onChange={(e) => setForm({ ...form, message: e.target.value })}
               className="input-field resize-none"
             />
-            <button type="submit" disabled={submitting} className="btn-gold w-full disabled:opacity-50">
-              {submitting ? "Sending..." : "Send Message"}
-            </button>
+            <MagneticButton className="w-full">
+              <button type="submit" disabled={submitting} className="btn-gold w-full disabled:opacity-50">
+                {submitting ? "Sending..." : "Send Message"}
+              </button>
+            </MagneticButton>
           </form>
         </Reveal>
       </section>
@@ -93,14 +97,20 @@ const Contact = () => {
       <section className="max-w-7xl mx-auto px-6 mt-16 grid md:grid-cols-4 gap-6">
         {[
           { icon: FiMapPin, label: "Address", value: settings?.address || "123 Gold Street, Karachi" },
-          { icon: FiPhone, label: "Phone", value: settings?.phone || "+92 300 1234567" },
-          { icon: FiMail, label: "Email", value: settings?.email || "info@luxerestaurant.com" },
-          { icon: FiClock, label: "Hours", value: "12:00 PM - 11:00 PM" },
-        ].map((item) => (
-          <Reveal key={item.label} className="glass rounded-2xl p-6 text-center">
-            <item.icon className="text-gold mx-auto mb-3" size={26} />
-            <p className="text-gold text-xs uppercase tracking-widest mb-2">{item.label}</p>
-            <p className="text-ivory/60 text-sm">{item.value}</p>
+          { icon: FiPhone, label: "Phone",   value: settings?.phone   || "+92 300 1234567" },
+          { icon: FiMail,  label: "Email",   value: settings?.email   || "info@luxerestaurant.com" },
+          { icon: FiClock, label: "Hours",   value: "12:00 PM - 11:00 PM" },
+        ].map((item, i) => (
+          <Reveal key={item.label} delay={i * 0.1}>
+            <motion.div
+              whileHover={{ y: -5, boxShadow: "0 20px 50px rgba(212,175,55,0.12)" }}
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+              className="glass rounded-2xl p-6 text-center"
+            >
+              <item.icon className="text-gold mx-auto mb-3" size={26} />
+              <p className="text-gold text-xs uppercase tracking-widest mb-2">{item.label}</p>
+              <p className="text-ivory/60 text-sm">{item.value}</p>
+            </motion.div>
           </Reveal>
         ))}
       </section>

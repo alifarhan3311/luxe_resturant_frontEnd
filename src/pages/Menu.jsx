@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { FiSearch } from "react-icons/fi";
 import api from "../api/axios";
 import Reveal from "../components/Reveal";
+import TextReveal from "../components/TextReveal";
 import DishCard from "../components/DishCard";
 import DishModal from "../components/DishModal";
 import SkeletonCard from "../components/SkeletonCard";
@@ -48,12 +50,11 @@ const Menu = () => {
   return (
     <div className="pt-32 pb-20">
       <section className="max-w-4xl mx-auto px-6 text-center mb-16">
-        <Reveal>
-          <p className="section-eyebrow mb-3">Our Menu</p>
-          <h1 className="font-display text-5xl md:text-6xl text-ivory font-semibold">
-            Culinary <span className="text-gold italic">Excellence</span>
-          </h1>
-        </Reveal>
+        <Reveal><p className="section-eyebrow mb-3">Our Menu</p></Reveal>
+        <TextReveal
+          text="Culinary Excellence"
+          className="font-display text-5xl md:text-6xl text-ivory font-semibold justify-center"
+        />
       </section>
 
       <section className="max-w-7xl mx-auto px-6">
@@ -102,31 +103,47 @@ const Menu = () => {
         </div>
 
         {/* Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[400px]">
+        <motion.div
+          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[400px]"
+          initial="hidden"
+          animate="visible"
+          variants={{ visible: { transition: { staggerChildren: 0.07 } } }}
+        >
           {loading
             ? Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
             : items.length === 0
             ? <p className="col-span-full text-center text-ivory/50 py-20">No dishes match your filters.</p>
-            : items.map((dish, i) => (
-                <Reveal key={dish._id} delay={(i % 6) * 0.08}>
+            : items.map((dish) => (
+                <motion.div
+                  key={dish._id}
+                  variants={{
+                    hidden:  { opacity: 0, y: 24, scale: 0.97 },
+                    visible: { opacity: 1, y: 0,  scale: 1,
+                      transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+                  }}
+                >
                   <DishCard dish={dish} onOpen={setSelectedDish} />
-                </Reveal>
+                </motion.div>
               ))}
-        </div>
+        </motion.div>
 
         {/* Pagination */}
         {pages > 1 && (
           <div className="flex justify-center gap-2 mt-12">
             {Array.from({ length: pages }).map((_, i) => (
-              <button
+              <motion.button
                 key={i}
                 onClick={() => setPage(i + 1)}
+                whileHover={{ scale: 1.12 }}
+                whileTap={{  scale: 0.92 }}
                 className={`w-10 h-10 rounded-full text-sm transition-colors ${
-                  page === i + 1 ? "bg-gold text-charcoal font-semibold" : "glass text-ivory/60 hover:text-gold"
+                  page === i + 1
+                    ? "bg-gold text-charcoal font-semibold shadow-gold"
+                    : "glass text-ivory/60 hover:text-gold"
                 }`}
               >
                 {i + 1}
-              </button>
+              </motion.button>
             ))}
           </div>
         )}

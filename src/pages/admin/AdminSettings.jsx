@@ -99,7 +99,12 @@ const AdminSettings = () => {
           <div className="space-y-2">
             <p className="text-xs text-ivory/50 mb-1">Logo</p>
             {form.logo && !logoFile.length && (
-              <img src={form.logo} alt="logo" className="h-14 object-contain rounded mb-2 bg-white/5 p-2" />
+              <img
+                src={form.logo}
+                alt="logo"
+                className="h-14 object-contain rounded mb-2 bg-white/5 p-2"
+                onError={(e) => { e.target.style.display = "none"; }}
+              />
             )}
             <ImageDropzone
               files={logoFile}
@@ -112,7 +117,12 @@ const AdminSettings = () => {
           <div className="space-y-2">
             <p className="text-xs text-ivory/50 mb-1">Favicon</p>
             {form.favicon && !faviconFile.length && (
-              <img src={form.favicon} alt="favicon" className="h-10 object-contain rounded mb-2 bg-white/5 p-2" />
+              <img
+                src={form.favicon}
+                alt="favicon"
+                className="h-10 object-contain rounded mb-2 bg-white/5 p-2"
+                onError={(e) => { e.target.style.display = "none"; }}
+              />
             )}
             <ImageDropzone
               files={faviconFile}

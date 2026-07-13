@@ -74,7 +74,12 @@ const AdminDashboard = () => {
           <div className="space-y-3">
             {stats.topDishes.map((d) => (
               <div key={d._id} className="flex items-center gap-3">
-                <img src={d.images?.[0] || "https://placehold.co/60x60/1a1a1a/D4AF37?text=D"} className="w-10 h-10 rounded-lg object-cover" />
+                <img
+                  src={d.images?.[0] || "https://placehold.co/60x60/1a1a1a/D4AF37?text=D"}
+                  className="w-10 h-10 rounded-lg object-cover"
+                  alt={d.name}
+                  onError={(e) => { e.target.src = "https://placehold.co/60x60/1a1a1a/D4AF37?text=D"; }}
+                />
                 <span className="flex-1 text-ivory text-sm">{d.name}</span>
                 <span className="text-gold text-sm">{d.orderCount} orders</span>
               </div>

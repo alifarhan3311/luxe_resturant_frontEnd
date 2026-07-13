@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { AnimatePresence } from "framer-motion";
 
 import Loader from "./components/Loader";
 import PublicLayout from "./components/PublicLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import PageTransition from "./components/PageTransition";
 
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -40,8 +41,12 @@ import AdminGallery from "./pages/admin/AdminGallery";
 import AdminCoupons from "./pages/admin/AdminCoupons";
 import AdminSettings from "./pages/admin/AdminSettings";
 
+// Wrap a page in PageTransition
+const T = ({ children }) => <PageTransition>{children}</PageTransition>;
+
 function App() {
   const [loading, setLoading] = useState(true);
+  const location = useLocation();
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 1200);
@@ -53,64 +58,76 @@ function App() {
       <Toaster
         position="top-right"
         toastOptions={{
-          style: { background: "#161618", color: "#F5F3EE", border: "1px solid rgba(212,175,55,0.3)" },
+          style: {
+            background: "#161618",
+            color:      "#F5F3EE",
+            border:     "1px solid rgba(212,175,55,0.3)",
+            cursor:     "default",
+          },
         }}
       />
+
+      {/* Initial loader */}
       <AnimatePresence>{loading && <Loader />}</AnimatePresence>
 
-      <Routes>
-        <Route element={<PublicLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/menu" element={<Menu />} />
-          <Route path="/gallery" element={<Gallery />} />
-          <Route path="/reservation" element={<Reservation />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password/:resettoken" element={<ResetPassword />} />
+      {/* Page-level transitions — keyed by pathname */}
+      <AnimatePresence mode="wait" initial={false}>
+        <Routes location={location} key={location.pathname}>
+          <Route element={<PublicLayout />}>
+            <Route path="/"          element={<T><Home /></T>} />
+            <Route path="/about"     element={<T><About /></T>} />
+            <Route path="/menu"      element={<T><Menu /></T>} />
+            <Route path="/gallery"   element={<T><Gallery /></T>} />
+            <Route path="/reservation" element={<T><Reservation /></T>} />
+            <Route path="/contact"   element={<T><Contact /></T>} />
+            <Route path="/cart"      element={<T><Cart /></T>} />
+            <Route path="/checkout"  element={<T><ProtectedRoute><Checkout /></ProtectedRoute></T>} />
+            <Route path="/login"     element={<T><Login /></T>} />
+            <Route path="/signup"    element={<T><Signup /></T>} />
+            <Route path="/forgot-password" element={<T><ForgotPassword /></T>} />
+            <Route path="/reset-password/:resettoken" element={<T><ResetPassword /></T>} />
+
+            <Route
+              path="/dashboard"
+              element={
+                <T>
+                  <ProtectedRoute>
+                    <CustomerDashboard />
+                  </ProtectedRoute>
+                </T>
+              }
+            >
+              <Route index         element={<Profile />} />
+              <Route path="orders"       element={<MyOrders />} />
+              <Route path="reservations" element={<MyReservations />} />
+              <Route path="wishlist"     element={<Wishlist />} />
+              <Route path="addresses"    element={<Addresses />} />
+              <Route path="password"     element={<ChangePassword />} />
+            </Route>
+          </Route>
 
           <Route
-            path="/dashboard"
+            path="/admin"
             element={
-              <ProtectedRoute>
-                <CustomerDashboard />
+              <ProtectedRoute roles={["admin", "employee"]}>
+                <AdminLayout />
               </ProtectedRoute>
             }
           >
-            <Route index element={<Profile />} />
-            <Route path="orders" element={<MyOrders />} />
-            <Route path="reservations" element={<MyReservations />} />
-            <Route path="wishlist" element={<Wishlist />} />
-            <Route path="addresses" element={<Addresses />} />
-            <Route path="password" element={<ChangePassword />} />
+            <Route index                    element={<AdminDashboard />} />
+            <Route path="menu"              element={<AdminMenu />} />
+            <Route path="orders"            element={<AdminOrders />} />
+            <Route path="reservations"      element={<AdminReservations />} />
+            <Route path="customers"         element={<AdminCustomers />} />
+            <Route path="reviews"           element={<AdminReviews />} />
+            <Route path="gallery"           element={<AdminGallery />} />
+            <Route path="coupons"           element={<AdminCoupons />} />
+            <Route path="settings"          element={<AdminSettings />} />
           </Route>
-        </Route>
 
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute roles={["admin", "employee"]}>
-              <AdminLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<AdminDashboard />} />
-          <Route path="menu" element={<AdminMenu />} />
-          <Route path="orders" element={<AdminOrders />} />
-          <Route path="reservations" element={<AdminReservations />} />
-          <Route path="customers" element={<AdminCustomers />} />
-          <Route path="reviews" element={<AdminReviews />} />
-          <Route path="gallery" element={<AdminGallery />} />
-          <Route path="coupons" element={<AdminCoupons />} />
-          <Route path="settings" element={<AdminSettings />} />
-        </Route>
-
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+          <Route path="*" element={<T><NotFound /></T>} />
+        </Routes>
+      </AnimatePresence>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { FiPlus, FiEdit2, FiTrash2, FiX } from "react-icons/fi";
 import toast from "react-hot-toast";
 import api from "../../api/axios";
@@ -121,7 +122,12 @@ const AdminMenu = () => {
             ) : items.map((item) => (
               <tr key={item._id} className="border-b border-white/5 hover:bg-white/5">
                 <td className="p-4 flex items-center gap-3">
-                  <img src={item.images?.[0] || "https://placehold.co/50x50/1a1a1a/D4AF37?text=D"} className="w-10 h-10 rounded-lg object-cover" />
+                  <img
+                    src={item.images?.[0] || "https://placehold.co/50x50/1a1a1a/D4AF37?text=D"}
+                    className="w-10 h-10 rounded-lg object-cover"
+                    alt={item.name}
+                    onError={(e) => { e.target.src = "https://placehold.co/50x50/1a1a1a/D4AF37?text=D"; }}
+                  />
                   {item.name}
                 </td>
                 <td className="p-4 text-ivory/60">{item.category?.name}</td>
@@ -146,9 +152,17 @@ const AdminMenu = () => {
         </table>
       </div>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setModalOpen(false)}>
-          <div className="glass rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
+      {modalOpen && createPortal(
+        <div
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          style={{ zIndex: 100000 }}
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="bg-[#161618] border border-white/10 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6"
+            style={{ zIndex: 100001, position: "relative" }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex justify-between items-center mb-6">
               <h3 className="font-display text-2xl text-ivory">{editing ? "Edit Dish" : "New Dish"}</h3>
               <button onClick={() => setModalOpen(false)} className="text-ivory/60 hover:text-gold"><FiX size={22} /></button>
@@ -177,18 +191,17 @@ const AdminMenu = () => {
                   previewUrls={editing?.images || []}
                 />
               </div>
-
               <div className="md:col-span-2 flex flex-wrap gap-4 text-sm text-ivory/70">
                 <label className="flex items-center gap-2"><input type="checkbox" checked={form.isVeg} onChange={(e) => setForm({ ...form, isVeg: e.target.checked })} /> Vegetarian</label>
                 <label className="flex items-center gap-2"><input type="checkbox" checked={form.isAvailable} onChange={(e) => setForm({ ...form, isAvailable: e.target.checked })} /> Available</label>
                 <label className="flex items-center gap-2"><input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} /> Featured</label>
                 <label className="flex items-center gap-2"><input type="checkbox" checked={form.isChefSpecial} onChange={(e) => setForm({ ...form, isChefSpecial: e.target.checked })} /> Chef Special</label>
               </div>
-
               <button type="submit" className="btn-gold md:col-span-2">{editing ? "Update Dish" : "Create Dish"}</button>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
