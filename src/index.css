@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Manrope", sans-serif;
+  background-color: #0b0b0c;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: "Cormorant Garamond", serif;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0b0c;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4AF37;
+  border-radius: 10px;
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/5 backdrop-blur-md border border-white/10;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-gold-gradient text-charcoal font-semibold tracking-wide transition-all duration-300 hover:shadow-gold hover:scale-[1.03] active:scale-[0.98];
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full border border-gold/60 text-gold font-semibold tracking-wide transition-all duration-300 hover:bg-gold hover:text-charcoal;
+  }
+
+  .section-title {
+    @apply font-display text-4xl md:text-5xl font-semibold text-ivory;
+  }
+
+  .section-eyebrow {
+    @apply uppercase tracking-[0.3em] text-gold text-xs md:text-sm font-body font-semibold;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden bg-charcoal-lighter;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(212,175,55,0.08), transparent);
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  .input-field {
+    @apply w-full bg-charcoal-light border border-white/10 rounded-lg px-4 py-3 text-ivory placeholder:text-ivory/40 focus:outline-none focus:border-gold transition-colors;
+  }
+}
