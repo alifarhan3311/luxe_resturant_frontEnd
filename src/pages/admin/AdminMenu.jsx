@@ -63,10 +63,10 @@ const AdminMenu = () => {
 
     try {
       if (editing) {
-        await api.put(`/menu/${editing._id}`, fd, { headers: { "Content-Type": "multipart/form-data" } });
+        await api.put(`/menu/${editing._id}`, fd);
         toast.success("Dish updated");
       } else {
-        await api.post("/menu", fd, { headers: { "Content-Type": "multipart/form-data" } });
+        await api.post("/menu", fd);
         toast.success("Dish created");
       }
       setModalOpen(false);

@@ -22,9 +22,7 @@ const Profile = () => {
         fd.append("name",   form.name);
         fd.append("phone",  form.phone);
         fd.append("avatar", avatarFile[0]);
-        const { data } = await api.put("/users/profile", fd, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
+        const { data } = await api.put("/users/profile", fd);
         updatedUser = data.data;
         setAvatarFile([]);
       } else {

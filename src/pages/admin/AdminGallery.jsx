@@ -31,7 +31,7 @@ const AdminGallery = () => {
     fd.append("category", category);
     files.forEach((f) => fd.append("images", f));
     try {
-      await api.post("/gallery", fd, { headers: { "Content-Type": "multipart/form-data" } });
+      await api.post("/gallery", fd);
       toast.success(`${files.length} image(s) uploaded`);
       setFiles([]);
       setTitle("");
